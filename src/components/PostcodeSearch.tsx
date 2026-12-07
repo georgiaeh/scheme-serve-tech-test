@@ -2,23 +2,22 @@ import dayjs from "dayjs";
 import { useState } from "react";
 
 interface PostcodeSearchProps {
-    onSearch: (postcodes: string[], from: string, to: string) => void;
+    onSearch: (postcodes: string[], month: string) => void;
     initialPostcodeValue: string;
-    initialFrom: string;
-    initialTo: string;
+    initialDateValue: string;
     loading?: boolean;
 }
 
 export function PostcodeSearch({
     onSearch,
     initialPostcodeValue = "",
-    initialFrom,
-    initialTo,
+    initialDateValue,
     loading = false,
 }: PostcodeSearchProps) {
     const [postcodeInput, setPostcodeInput] = useState(initialPostcodeValue);
-    const [from, setFrom] = useState(initialFrom || dayjs().format("YYYY-MM"));
-    const [to, setTo] = useState(initialTo || dayjs().format("YYYY-MM"));
+    const [month, setMonth] = useState(
+        initialDateValue || dayjs().format("YYYY-MM")
+    );
 
     const postcodes = postcodeInput
         .split(",")
@@ -32,7 +31,7 @@ export function PostcodeSearch({
 
         if (!canSearch) return;
 
-        onSearch(postcodes, from, to);
+        onSearch(postcodes, month);
     };
 
     return (
@@ -75,48 +74,21 @@ export function PostcodeSearch({
                     </p>
                 </div>
 
-                <div className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-700">
-                        Date range
+                <div className="flex flex-col gap-2">
+                    <label
+                        htmlFor="month"
+                        className="text-sm font-semibold text-gray-700"
+                    >
+                        Month
                     </label>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="flex flex-col gap-2">
-                            <label
-                                htmlFor="from"
-                                className="text-xs font-medium text-gray-600"
-                            >
-                                From
-                            </label>
-
-                            <input
-                                id="from"
-                                type="month"
-                                value={from}
-                                onChange={(event) =>
-                                    setFrom(event.target.value)
-                                }
-                                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                            />
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                            <label
-                                htmlFor="to"
-                                className="text-xs font-medium text-gray-600"
-                            >
-                                To
-                            </label>
-
-                            <input
-                                id="to"
-                                type="month"
-                                value={to}
-                                onChange={(event) => setTo(event.target.value)}
-                                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                            />
-                        </div>
-                    </div>
+                    <input
+                        id="month"
+                        type="month"
+                        value={month}
+                        onChange={(event) => setMonth(event.target.value)}
+                        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
                 </div>
 
                 <div className="flex justify-end border-t border-gray-100 pt-4">

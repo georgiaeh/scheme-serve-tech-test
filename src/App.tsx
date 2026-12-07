@@ -21,10 +21,9 @@ function App() {
     const [crimeResults, setCrimeResults] = useState<CrimeSearchResult[]>([]);
 
     const postcodeQuery = searchParams.get("postcodes") ?? "";
-    const fromQuery = searchParams.get("from") ?? "";
-    const toQuery = searchParams.get("to") ?? "";
+    const monthQuery = searchParams.get("month") ?? "";
 
-    const handleSearch = (postcodes: string[], from: string, to: string) => {
+    const handleSearch = (postcodes: string[], month: string) => {
         const cleanedPostcodes = postcodes
             .map((postcode) => postcode.trim())
             .filter(Boolean);
@@ -36,8 +35,7 @@ function App() {
 
         setSearchParams({
             postcodes: cleanedPostcodes.join(","),
-            from,
-            to,
+            month,
         });
     };
 
@@ -75,48 +73,12 @@ function App() {
                         postcode.longitude != null
                 );
 
-                // Convert selected dates into API month parameters.
-                const months: string[] = [];
-
-                if (fromQuery && toQuery) {
-                    const start = new Date(`${fromQuery}T00:00:00`);
-                    const end = new Date(`${toQuery}T00:00:00`);
-
-                    if (
-                        !Number.isNaN(start.getTime()) &&
-                        !Number.isNaN(end.getTime()) &&
-                        start <= end
-                    ) {
-                        const current = new Date(
-                            start.getFullYear(),
-                            start.getMonth(),
-                            1
-                        );
-
-                        while (current <= end) {
-                            months.push(
-                                `${current.getFullYear()}-${String(
-                                    current.getMonth() + 1
-                                ).padStart(2, "0")}`
-                            );
-
-                            current.setMonth(current.getMonth() + 1);
-                        }
-                    }
-                }
-
-                console.log(validPostcodes);
-
                 const results = await Promise.all(
                     validPostcodes.map(async (postcode) => {
-                        const crimeRequests = await Promise.all(
-                            months.map((month) =>
-                                fetchCrimes(
-                                    postcode.latitude!,
-                                    postcode.longitude!,
-                                    month
-                                )
-                            )
+                        const crimeRequests = await fetchCrimes(
+                            postcode.latitude!,
+                            postcode.longitude!,
+                            monthQuery
                         );
 
                         return {
@@ -145,7 +107,7 @@ function App() {
         return () => {
             cancelled = true;
         };
-    }, [postcodeQuery, fromQuery, toQuery]);
+    }, [postcodeQuery, monthQuery]);
 
     return (
         <div className="w-full px-10 mt-8 flex flex-col gap-4">
@@ -156,8 +118,7 @@ function App() {
                 onSearch={handleSearch}
                 loading={loading}
                 initialPostcodeValue={postcodeQuery}
-                initialFrom={fromQuery}
-                initialTo={toQuery}
+                initialDateValue={monthQuery}
             />
             <Overview results={crimeResults} loading={loading} />
             <ResultsTable results={crimeResults} loading={loading} />
