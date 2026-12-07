@@ -1,9 +1,5 @@
-import type { CrimeRecord } from "../types/crime";
-
-interface CrimeSearchResult {
-    postcode: string;
-    crimes: CrimeRecord[];
-}
+import type { CrimeSearchResult } from "../types/crime";
+import { formatCrimeType, formatDate } from "../utils/formatting";
 
 interface ResultsTableProps {
     results: CrimeSearchResult[];
@@ -19,26 +15,7 @@ interface TableRow {
     outcome: string;
 }
 
-const formatCrimeType = (category: string) => {
-    return category
-        .split("-")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ");
-};
-
-const formatDate = (date: string) => {
-    const [year, month] = date.split("-");
-
-    return new Date(Number(year), Number(month) - 1).toLocaleDateString(
-        "en-GB",
-        {
-            month: "long",
-            year: "numeric",
-        }
-    );
-};
-
-const ResultsTable: React.FC<ResultsTableProps> = ({
+export const ResultsTable: React.FC<ResultsTableProps> = ({
     results,
     loading = false,
 }) => {
@@ -140,5 +117,3 @@ const ResultsTable: React.FC<ResultsTableProps> = ({
         </div>
     );
 };
-
-export default ResultsTable;
