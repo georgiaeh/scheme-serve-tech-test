@@ -92,63 +92,59 @@ export const Overview: React.FC<OverviewProps> = ({
                 </div>
             </div>
 
-            {summaries.length > 1 && (
-                <div>
-                    <div className="mb-4">
-                        <h3 className="text-lg font-semibold text-gray-900">
-                            Postcode Breakdown
-                        </h3>
-                        <p className="mt-1 text-sm text-gray-500">
-                            Individual crime statistics for each postcode.
-                        </p>
-                    </div>
+            <div>
+                <div className="mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900">
+                        Postcode Breakdown
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-500">
+                        Individual crime statistics for each postcode.
+                    </p>
+                </div>
 
-                    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-                        {summaries.map((summary) => (
-                            <div
-                                key={summary.postcode}
-                                className="rounded-xl border border-gray-200 bg-white p-6"
-                            >
-                                <div className="mb-6 flex items-center justify-between border-b border-gray-100 pb-4">
-                                    <div>
-                                        <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                                            Postcode
-                                        </p>
-                                        <h4 className="mt-1 text-lg font-semibold text-gray-900">
-                                            {summary.postcode}
-                                        </h4>
-                                    </div>
-
-                                    <div className="rounded-lg bg-blue-50 px-4 py-2 text-right">
-                                        <p className="text-xs font-medium text-blue-600">
-                                            Total crimes
-                                        </p>
-                                        <p className="text-2xl font-bold text-blue-700">
-                                            {summary.total.toLocaleString(
-                                                "en-GB"
-                                            )}
-                                        </p>
-                                    </div>
+                <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                    {summaries.map((summary) => (
+                        <div
+                            key={summary.postcode}
+                            className="rounded-xl border border-gray-200 bg-white p-6"
+                        >
+                            <div className="mb-6 flex items-center justify-between border-b border-gray-100 pb-4">
+                                <div>
+                                    <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+                                        Postcode
+                                    </p>
+                                    <h4 className="mt-1 text-lg font-semibold text-gray-900">
+                                        {summary.postcode}
+                                    </h4>
                                 </div>
 
-                                <div className="grid grid-cols-1 gap-6">
-                                    <BreakdownList
-                                        title="Crimes by category"
-                                        items={summary.categories}
-                                    />
-
-                                    <div className="border-t border-gray-100 pt-5">
-                                        <BreakdownList
-                                            title="Crimes by outcome status"
-                                            items={summary.outcomes}
-                                        />
-                                    </div>
+                                <div className="rounded-lg bg-blue-50 px-4 py-2 text-right">
+                                    <p className="text-xs font-medium text-blue-600">
+                                        Total crimes
+                                    </p>
+                                    <p className="text-2xl font-bold text-blue-700">
+                                        {summary.total.toLocaleString("en-GB")}
+                                    </p>
                                 </div>
                             </div>
-                        ))}
-                    </div>
+
+                            <div className="grid grid-cols-1 gap-6">
+                                <BreakdownList
+                                    title="Crimes by category"
+                                    items={summary.categories}
+                                />
+
+                                <div className="border-t border-gray-100 pt-5">
+                                    <BreakdownList
+                                        title="Crimes by outcome status"
+                                        items={summary.outcomes}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    ))}
                 </div>
-            )}
+            </div>
         </section>
     );
 };

@@ -1,9 +1,18 @@
+import { useState } from "react";
 import type { CrimeSearchResult } from "../types/crime";
-import { formatCrimeType, formatDate } from "../utils/formatting";
+import { formatCrimeType, formatDate, formatLabel } from "../utils/formatting";
+import { FilterButton } from "./FilterButton";
 
 interface ResultsTableProps {
     results: CrimeSearchResult[];
     loading?: boolean;
+}
+
+type FilterField = "postcode" | "crimeType" | "outcome";
+
+interface ActiveFilter {
+    field: FilterField;
+    value: string;
 }
 
 interface TableRow {
@@ -19,6 +28,8 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({
     results,
     loading = false,
 }) => {
+    const [activeFilter, setActiveFilter] = useState<ActiveFilter | null>(null);
+
     const rows: TableRow[] = results.flatMap((result) =>
         result.crimes.map((crime) => ({
             id: `${result.postcode}-${crime.id}`,
@@ -29,6 +40,20 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({
             outcome: crime.outcome_status?.category ?? "No outcome recorded",
         }))
     );
+
+    const filteredRows = activeFilter
+        ? rows.filter((row) => row[activeFilter.field] === activeFilter.value)
+        : rows;
+
+    const handleFilter = (field: FilterField, value: string) => {
+        if (activeFilter?.field === field && activeFilter.value === value) {
+            setActiveFilter(null);
+        } else {
+            setActiveFilter({ field, value });
+        }
+    };
+
+    // Reusable clickable table value.
 
     if (loading) {
         return (
@@ -52,65 +77,120 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({
     }
 
     return (
-        <div className="w-full overflow-hidden rounded-lg border border-gray-200 bg-white">
-            <div className="border-b border-gray-200 px-6 py-4">
-                <h2 className="text-lg font-semibold text-gray-900">
-                    Crime Results
-                </h2>
-                <p className="mt-1 text-sm text-gray-500">
-                    {rows.length} crime records found
-                </p>
+        <div className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-gray-200 p-4">
+                <div>
+                    <h2 className="text-lg font-semibold text-gray-900">
+                        Crime records
+                    </h2>
+                    <p className="text-sm text-gray-500">
+                        Showing {filteredRows.length} of {rows.length} crime
+                        records
+                    </p>
+                </div>
+
+                {activeFilter && (
+                    <button
+                        type="button"
+                        onClick={() => setActiveFilter(null)}
+                        className="text-sm font-medium text-blue-600 hover:text-blue-800"
+                    >
+                        Clear filter
+                    </button>
+                )}
             </div>
+
+            {activeFilter && (
+                <div className="border-b border-gray-200 bg-blue-50 px-4 py-2 text-sm">
+                    Filtering by{" "}
+                    <strong>{formatLabel(activeFilter.field)}</strong>:{" "}
+                    <strong>{activeFilter.value}</strong>
+                </div>
+            )}
 
             <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                    <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                    <thead className="bg-gray-50 text-gray-600">
                         <tr>
-                            <th className="px-6 py-3 font-semibold">
-                                Postcode
-                            </th>
-                            <th className="px-6 py-3 font-semibold">
-                                Date of Crime
-                            </th>
-                            <th className="px-6 py-3 font-semibold">
-                                Approximate Street
-                            </th>
-                            <th className="px-6 py-3 font-semibold">
-                                Crime Type
-                            </th>
-                            <th className="px-6 py-3 font-semibold">
-                                Outcome Status
-                            </th>
+                            <th className="px-4 py-3">Postcode</th>
+                            <th className="px-4 py-3">Date</th>
+                            <th className="px-4 py-3">Street</th>
+                            <th className="px-4 py-3">Crime type</th>
+                            <th className="px-4 py-3">Outcome</th>
                         </tr>
                     </thead>
 
-                    <tbody className="divide-y divide-gray-100">
-                        {rows.map((row) => (
+                    <tbody className="divide-y divide-gray-200">
+                        {filteredRows.map((row) => (
                             <tr
-                                key={row.id}
-                                className="transition-colors hover:bg-gray-50"
+                                key={`${row.postcode}-${row.id}`}
+                                className="hover:bg-gray-50"
                             >
-                                <td className="whitespace-nowrap px-6 py-4 font-medium text-gray-900">
-                                    {row.postcode}
+                                <td className="px-4 py-3">
+                                    <FilterButton
+                                        value={row.postcode}
+                                        active={
+                                            activeFilter?.field ===
+                                                "postcode" &&
+                                            activeFilter.value === row.postcode
+                                        }
+                                        onClick={() =>
+                                            handleFilter(
+                                                "postcode",
+                                                row.postcode
+                                            )
+                                        }
+                                    />
                                 </td>
 
-                                <td className="whitespace-nowrap px-6 py-4 text-gray-600">
+                                <td className="px-4 py-3">
                                     {formatDate(row.date)}
                                 </td>
 
-                                <td className="px-6 py-4 text-gray-600">
-                                    {row.street}
+                                <td className="px-4 py-3">{row.street}</td>
+
+                                <td className="px-4 py-3">
+                                    <FilterButton
+                                        value={row.crimeType}
+                                        active={
+                                            activeFilter?.field ===
+                                                "crimeType" &&
+                                            activeFilter.value === row.crimeType
+                                        }
+                                        onClick={() =>
+                                            handleFilter(
+                                                "crimeType",
+                                                row.crimeType
+                                            )
+                                        }
+                                    />
                                 </td>
 
-                                <td className="whitespace-nowrap px-6 py-4 text-gray-600">
-                                    {row.crimeType}
-                                </td>
-
-                                <td className="px-6 py-4 text-gray-600">
-                                    {row.outcome}
+                                <td className="px-4 py-3">
+                                    <FilterButton
+                                        value={row.outcome}
+                                        active={
+                                            activeFilter?.field === "outcome" &&
+                                            activeFilter.value === row.outcome
+                                        }
+                                        onClick={() =>
+                                            handleFilter("outcome", row.outcome)
+                                        }
+                                    />
                                 </td>
                             </tr>
                         ))}
+
+                        {filteredRows.length === 0 && (
+                            <tr>
+                                <td
+                                    colSpan={5}
+                                    className="px-4 py-8 text-center text-gray-500"
+                                >
+                                    No crime records match this filter.
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
             </div>
