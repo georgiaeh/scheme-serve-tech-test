@@ -10,3 +10,10 @@ export const formatCrimeType = (category: string) => {
 export const formatDate = (date: string) => {
     return dayjs(date, "YYYY-MM").format("MMMM YYYY");
 };
+
+export const formatLabel = (value: string) => {
+    return value
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+};

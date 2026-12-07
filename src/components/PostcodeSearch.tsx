@@ -38,7 +38,7 @@ export function PostcodeSearch({
     return (
         <form
             onSubmit={handleSubmit}
-            className="w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+            className="w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-6"
         >
             <div className="mb-6">
                 <h2 className="text-lg font-semibold text-gray-900">

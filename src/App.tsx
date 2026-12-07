@@ -7,6 +7,7 @@ import { fetchCrimes } from "./services/crimeApi";
 import { validatePostcodes } from "./services/postcodeApi";
 import type { CrimeSearchResult } from "./types/crime";
 import type { ValidatedPostcode } from "./types/postcode";
+import { Overview } from "./components/Overview";
 
 function App() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -17,12 +18,7 @@ function App() {
         []
     );
 
-    const [crimeResults, setCrimeResults] = useState<
-        {
-            postcode: string;
-            crimes: CrimeSearchResult[];
-        }[]
-    >([]);
+    const [crimeResults, setCrimeResults] = useState<CrimeSearchResult[]>([]);
 
     const postcodeQuery = searchParams.get("postcodes") ?? "";
     const fromQuery = searchParams.get("from") ?? "";
@@ -152,11 +148,10 @@ function App() {
     }, [postcodeQuery, fromQuery, toQuery]);
 
     return (
-        <div className="w-full">
-            <h1>Crime Data Search</h1>
-            <p className="text-gray-500">
-                Enter one or more UK postcodes, separated by commas.
-            </p>
+        <div className="w-full px-10 mt-8 flex flex-col gap-4">
+            <h1 className="text-xl font-semibold text-gray-900">
+                Crime Data Search
+            </h1>
             <PostcodeSearch
                 onSearch={handleSearch}
                 loading={loading}
@@ -164,6 +159,7 @@ function App() {
                 initialFrom={fromQuery}
                 initialTo={toQuery}
             />
+            <Overview results={crimeResults} loading={loading} />
             <ResultsTable results={crimeResults} loading={loading} />
         </div>
     );
