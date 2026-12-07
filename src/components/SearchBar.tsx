@@ -5,6 +5,7 @@ import { validatePostcodes } from "../services/postcodeApi";
 import { fetchCrimes } from "../services/crimeApi";
 import type { ValidatedPostcode } from "../types/postcode";
 import type { CrimeSearchResult } from "../types/crime";
+import ResultsTable from "./ResultsTable";
 
 export const SearchBar = () => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -107,36 +108,13 @@ export const SearchBar = () => {
         };
     }, [postcodeQuery]);
 
-    console.log(crimeResults);
-
     return (
         <div className="w-full bg-gray-50">
             <p className="text-gray-500">
                 Enter one or more UK postcodes, separated by commas.
             </p>
-
             <PostcodeSearch onSearch={handleSearch} loading={loading} />
-
-            {/* Temporary debugging output */}
-            {postcodeResults.length > 0 && (
-                <p>
-                    Valid postcodes:{" "}
-                    {
-                        postcodeResults.filter((postcode) => postcode.valid)
-                            .length
-                    }
-                </p>
-            )}
-
-            {crimeResults.length > 0 && (
-                <p>
-                    Total crimes:{" "}
-                    {crimeResults.reduce(
-                        (total, result) => total + result.crimes.length,
-                        0
-                    )}
-                </p>
-            )}
+            <ResultsTable results={crimeResults} loading={loading} />
         </div>
     );
 };
