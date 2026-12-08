@@ -29,10 +29,8 @@ export const Overview: React.FC<OverviewProps> = ({
 
     if (loading) {
         return (
-            <div className="rounded-xl border border-gray-200 bg-white p-8 text-center">
-                <p className="text-sm text-gray-500">
-                    Loading crime overview...
-                </p>
+            <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
+                <p className="text-gray-500">Loading crime overview...</p>
             </div>
         );
     }

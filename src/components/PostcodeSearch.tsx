@@ -1,44 +1,44 @@
 import dayjs from "dayjs";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface PostcodeSearchProps {
     onSearch: (postcodes: string[], month: string) => void;
     initialPostcodeValue: string;
     initialDateValue: string;
-    loading?: boolean;
 }
 
 export function PostcodeSearch({
     onSearch,
     initialPostcodeValue = "",
     initialDateValue,
-    loading = false,
 }: PostcodeSearchProps) {
     const [postcodeInput, setPostcodeInput] = useState(initialPostcodeValue);
     const [month, setMonth] = useState(
         initialDateValue || dayjs().format("YYYY-MM")
     );
 
+    const isFirstRender = useRef(true);
+
     const postcodes = postcodeInput
         .split(",")
         .map((postcode) => postcode.trim())
         .filter(Boolean);
 
-    const canSearch = postcodes.length > 0 && !loading;
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
 
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+        const timeoutId = setTimeout(() => {
+            onSearch(postcodes, month);
+        }, 600);
 
-        if (!canSearch) return;
-
-        onSearch(postcodes, month);
-    };
+        return () => clearTimeout(timeoutId);
+    }, [postcodeInput, month, onSearch, postcodes]);
 
     return (
-        <form
-            onSubmit={handleSubmit}
-            className="w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-6"
-        >
+        <div className="w-full max-w-3xl rounded-xl border border-gray-200 bg-white p-6">
             <div className="mb-6">
                 <h2 className="text-lg font-semibold text-gray-900">
                     Search crime data
@@ -90,17 +90,7 @@ export function PostcodeSearch({
                         className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
                 </div>
-
-                <div className="flex justify-end border-t border-gray-100 pt-4">
-                    <button
-                        type="submit"
-                        disabled={!canSearch || loading}
-                        className="w-full rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-300 sm:w-auto"
-                    >
-                        {loading ? "Searching..." : "Search crime data"}
-                    </button>
-                </div>
             </div>
-        </form>
+        </div>
     );
 }

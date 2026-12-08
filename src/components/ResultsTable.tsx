@@ -53,8 +53,6 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({
         }
     };
 
-    // Reusable clickable table value.
-
     if (loading) {
         return (
             <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
@@ -66,7 +64,7 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({
     if (rows.length === 0) {
         return (
             <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
-                <p className="font-medium text-gray-700">
+                <p className="font-semibold text-gray-700">
                     No crime results to display
                 </p>
                 <p className="mt-1 text-sm text-gray-500">

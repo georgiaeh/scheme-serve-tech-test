@@ -1,5 +1,5 @@
 import "./App.css";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { PostcodeSearch } from "./components/PostcodeSearch";
 import { ResultsTable } from "./components/ResultsTable";
@@ -14,30 +14,31 @@ function App() {
 
     const [loading, setLoading] = useState(false);
 
-    const [postcodeResults, setPostcodeResults] = useState<ValidatedPostcode[]>(
-        []
-    );
+    const [, setPostcodeResults] = useState<ValidatedPostcode[]>([]);
 
     const [crimeResults, setCrimeResults] = useState<CrimeSearchResult[]>([]);
 
     const postcodeQuery = searchParams.get("postcodes") ?? "";
     const monthQuery = searchParams.get("month") ?? "";
 
-    const handleSearch = (postcodes: string[], month: string) => {
-        const cleanedPostcodes = postcodes
-            .map((postcode) => postcode.trim())
-            .filter(Boolean);
+    const handleSearch = useCallback(
+        (postcodes: string[], month: string) => {
+            const cleanedPostcodes = postcodes
+                .map((postcode) => postcode.trim())
+                .filter(Boolean);
 
-        if (cleanedPostcodes.length === 0) {
-            setSearchParams({});
-            return;
-        }
+            if (cleanedPostcodes.length === 0) {
+                setSearchParams({});
+                return;
+            }
 
-        setSearchParams({
-            postcodes: cleanedPostcodes.join(","),
-            month,
-        });
-    };
+            setSearchParams({
+                postcodes: cleanedPostcodes.join(","),
+                month,
+            });
+        },
+        [setSearchParams]
+    );
 
     useEffect(() => {
         const postcodes = postcodeQuery
@@ -45,26 +46,22 @@ function App() {
             .map((postcode) => postcode.trim())
             .filter(Boolean);
 
-        if (postcodes.length === 0) {
-            setPostcodeResults([]);
-            setCrimeResults([]);
-            setLoading(false);
-            return;
-        }
-
         let cancelled = false;
 
         const runSearch = async () => {
+            if (postcodes.length === 0) {
+                setPostcodeResults([]);
+                setCrimeResults([]);
+                setLoading(false);
+                return;
+            }
+
             setLoading(true);
-            setPostcodeResults([]);
-            setCrimeResults([]);
 
             try {
                 const validatedPostcodes = await validatePostcodes(postcodes);
 
                 if (cancelled) return;
-
-                setPostcodeResults(validatedPostcodes);
 
                 const validPostcodes = validatedPostcodes.filter(
                     (postcode) =>
@@ -75,7 +72,7 @@ function App() {
 
                 const results = await Promise.all(
                     validPostcodes.map(async (postcode) => {
-                        const crimeRequests = await fetchCrimes(
+                        const crimes = await fetchCrimes(
                             postcode.latitude!,
                             postcode.longitude!,
                             monthQuery
@@ -83,17 +80,20 @@ function App() {
 
                         return {
                             postcode: postcode.postcode,
-                            crimes: crimeRequests.flat(),
+                            crimes: crimes.flat(),
                         };
                     })
                 );
 
                 if (cancelled) return;
 
+                setPostcodeResults(validatedPostcodes);
                 setCrimeResults(results);
             } catch (error) {
                 if (!cancelled) {
                     console.error("Search failed:", error);
+                    setPostcodeResults([]);
+                    setCrimeResults([]);
                 }
             } finally {
                 if (!cancelled) {
@@ -116,7 +116,6 @@ function App() {
             </h1>
             <PostcodeSearch
                 onSearch={handleSearch}
-                loading={loading}
                 initialPostcodeValue={postcodeQuery}
                 initialDateValue={monthQuery}
             />
